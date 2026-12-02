@@ -1,0 +1,50 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-title>InspectaApp</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="ion-padding">
+  <h1>Iniciar sesión</h1>
+  <form #loginForm="ngForm" (ngSubmit)="login()">
+    <ion-item>
+      <ion-input
+        label="Correo"
+        labelPlacement="stacked"
+        type="email"
+        name="email"
+        [(ngModel)]="email"
+        #emailField="ngModel"
+        required
+        email
+        autocomplete="email"
+      ></ion-input>
+    </ion-item>
+    @if (emailField.invalid && (emailField.touched || emailField.dirty)) {
+    <ion-text color="danger"><p>Ingresa un correo válido.</p></ion-text>
+    }
+    <ion-item>
+      <ion-input
+        label="Contraseña"
+        labelPlacement="stacked"
+        type="password"
+        name="password"
+        [(ngModel)]="password"
+        #passwordField="ngModel"
+        required
+        autocomplete="current-password"
+      ></ion-input>
+    </ion-item>
+    @if (passwordField.invalid && (passwordField.touched || passwordField.dirty)) {
+    <ion-text color="danger"><p>Ingresa tu contraseña.</p></ion-text>
+    }
+    <ion-button expand="block" type="submit" [disabled]="loginForm.invalid || loading()"> Ingresar </ion-button>
+  </form>
+  <ion-toast
+    [isOpen]="!!errorMessage()"
+    [message]="errorMessage()"
+    color="danger"
+    [duration]="4000"
+    (didDismiss)="errorMessage.set('')"
+  ></ion-toast>
+</ion-content>

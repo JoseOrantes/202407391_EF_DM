@@ -4,6 +4,7 @@
 
 export const environment = {
   production: false,
+  apiUrl: 'https://202407391.aplicacionesweb2026.com/api',
 };
 
 /*

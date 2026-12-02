@@ -1,21 +1,19 @@
-<ion-header [translucent]="true">
+<ion-header>
   <ion-toolbar>
-    <ion-title> Blank </ion-title>
+    <ion-title>InspectaApp</ion-title>
   </ion-toolbar>
 </ion-header>
 
-<ion-content [fullscreen]="true">
-  <ion-header collapse="condense">
-    <ion-toolbar>
-      <ion-title size="large">Blank</ion-title>
-    </ion-toolbar>
-  </ion-header>
-
-  <div id="container">
-    <strong>Ready to create an app?</strong>
-    <p>
-      Start with Ionic
-      <a target="_blank" rel="noopener noreferrer" href="https://ionicframework.com/docs/components">UI Components</a>
-    </p>
-  </div>
+<ion-content class="ion-padding">
+  <h1>Inspecciones</h1>
+  <p>El listado de inspecciones estará disponible próximamente.</p>
+  <ion-button routerLink="/perfil">Mi perfil</ion-button>
+  <ion-button (click)="logout()" fill="outline">Cerrar sesión</ion-button>
+  <ion-toast
+    [isOpen]="!!errorMessage()"
+    [message]="errorMessage()"
+    color="danger"
+    [duration]="4000"
+    (didDismiss)="errorMessage.set('')"
+  ></ion-toast>
 </ion-content>

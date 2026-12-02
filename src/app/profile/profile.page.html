@@ -1,0 +1,89 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-buttons slot="start"><ion-back-button defaultHref="/home"></ion-back-button></ion-buttons>
+    <ion-title>Mi perfil</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="ion-padding">
+  @if (loaded()) {
+  <form #profileForm="ngForm" (ngSubmit)="saveProfile()">
+    <ion-item>
+      <ion-input
+        label="Nombre completo"
+        labelPlacement="stacked"
+        name="nombreCompleto"
+        [(ngModel)]="profile.nombreCompleto"
+        #nombre="ngModel"
+        required
+        maxlength="200"
+        pattern=".*\S.*"
+      ></ion-input>
+    </ion-item>
+    @if (nombre.invalid && (nombre.touched || nombre.dirty)) {
+    <ion-text color="danger"><p>Ingresa tu nombre completo.</p></ion-text>
+    }
+
+    <ion-item>
+      <ion-input
+        label="Teléfono"
+        labelPlacement="stacked"
+        name="telefono"
+        type="tel"
+        [(ngModel)]="profile.telefono"
+        #telefono="ngModel"
+        required
+        maxlength="50"
+        pattern=".*\S.*"
+      ></ion-input>
+    </ion-item>
+    @if (telefono.invalid && (telefono.touched || telefono.dirty)) {
+    <ion-text color="danger"><p>Ingresa tu teléfono.</p></ion-text>
+    }
+
+    <ion-item>
+      <ion-input
+        label="Cargo"
+        labelPlacement="stacked"
+        name="cargo"
+        [(ngModel)]="profile.cargo"
+        #cargo="ngModel"
+        required
+        maxlength="100"
+        pattern=".*\S.*"
+      ></ion-input>
+    </ion-item>
+    @if (cargo.invalid && (cargo.touched || cargo.dirty)) {
+    <ion-text color="danger"><p>Ingresa tu cargo.</p></ion-text>
+    }
+
+    <ion-item>
+      <ion-input
+        label="Zona asignada"
+        labelPlacement="stacked"
+        name="zonaAsignada"
+        [(ngModel)]="profile.zonaAsignada"
+        #zona="ngModel"
+        required
+        maxlength="100"
+        pattern=".*\S.*"
+      ></ion-input>
+    </ion-item>
+    @if (zona.invalid && (zona.touched || zona.dirty)) {
+    <ion-text color="danger"><p>Ingresa tu zona asignada.</p></ion-text>
+    }
+
+    <ion-button expand="block" type="submit" [disabled]="profileForm.invalid || busy()"> Guardar cambios </ion-button>
+  </form>
+  } @else if (!busy()) {
+  <ion-text color="danger"><p>No se pudo cargar el perfil.</p></ion-text>
+  <ion-button (click)="loadProfile()">Reintentar</ion-button>
+  }
+  <ion-toast
+    [isOpen]="!!toastMessage()"
+    [message]="toastMessage()"
+    [color]="toastColor()"
+    [duration]="4000"
+    (didDismiss)="toastMessage.set('')"
+  ></ion-toast>
+</ion-content>
