@@ -1,0 +1,120 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-buttons slot="start"><ion-back-button defaultHref="/home"></ion-back-button></ion-buttons>
+    <ion-title>Nueva inspección</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="ion-padding">
+  @if (!typesLoaded()) {
+  <p>Cargando tipos de inspección o esperando reintento.</p>
+  <ion-button fill="outline" (click)="loadTypes()">Reintentar</ion-button>
+  }
+  <form [formGroup]="form" (ngSubmit)="save()">
+    <ion-item>
+      <ion-input
+        label="Sitio o equipo"
+        labelPlacement="stacked"
+        formControlName="nombreSitio"
+        maxlength="60"
+      ></ion-input>
+    </ion-item>
+    @if (form.controls.nombreSitio.invalid && (form.controls.nombreSitio.touched || form.controls.nombreSitio.dirty)) {
+    <ion-text color="danger"><p>Ingresa entre 5 y 60 caracteres.</p></ion-text>
+    }
+
+    <ion-item>
+      <ion-select
+        label="Tipo de inspección"
+        labelPlacement="stacked"
+        formControlName="tipoId"
+        cancelText="Cancelar"
+        okText="Aceptar"
+      >
+        @for (type of types(); track type.id) {
+        <ion-select-option [value]="type.id">{{ type.nombre }}</ion-select-option>
+        }
+      </ion-select>
+    </ion-item>
+    @if (form.controls.tipoId.invalid && (form.controls.tipoId.touched || form.controls.tipoId.dirty)) {
+    <ion-text color="danger"><p>Selecciona un tipo de inspección.</p></ion-text>
+    }
+
+    <h2>Fecha de inspección</h2>
+    <ion-datetime presentation="date" locale="es-GT" formControlName="fechaInspeccion"></ion-datetime>
+    @if (form.controls.fechaInspeccion.invalid && (form.controls.fechaInspeccion.touched ||
+    form.controls.fechaInspeccion.dirty)) {
+    <ion-text color="danger"><p>Selecciona una fecha válida que no sea futura.</p></ion-text>
+    }
+
+    <ion-radio-group formControlName="estado">
+      <ion-item><ion-radio value="conforme">Conforme</ion-radio></ion-item>
+      <ion-item><ion-radio value="no_conforme">No conforme</ion-radio></ion-item>
+    </ion-radio-group>
+    @if (form.controls.estado.invalid && (form.controls.estado.touched || form.controls.estado.dirty)) {
+    <ion-text color="danger"><p>Selecciona el estado.</p></ion-text>
+    } @if (form.controls.estado.value === 'no_conforme') {
+    <ion-item>
+      <ion-select
+        label="Severidad"
+        labelPlacement="stacked"
+        formControlName="severidad"
+        cancelText="Cancelar"
+        okText="Aceptar"
+      >
+        <ion-select-option value="baja">Baja</ion-select-option>
+        <ion-select-option value="media">Media</ion-select-option>
+        <ion-select-option value="alta">Alta</ion-select-option>
+        <ion-select-option value="critica">Crítica</ion-select-option>
+      </ion-select>
+    </ion-item>
+    @if (form.controls.severidad.invalid && (form.controls.severidad.touched || form.controls.severidad.dirty)) {
+    <ion-text color="danger"><p>Selecciona la severidad.</p></ion-text>
+    } }
+    <ion-item>
+      <ion-textarea
+        label="Observaciones"
+        labelPlacement="stacked"
+        formControlName="observaciones"
+        [autoGrow]="true"
+      ></ion-textarea>
+    </ion-item>
+    @if (form.controls.observaciones.invalid && (form.controls.observaciones.touched ||
+    form.controls.observaciones.dirty)) {
+    <ion-text color="danger"><p>Para No conforme, ingresa al menos 20 caracteres.</p></ion-text>
+    }
+
+    <ion-item><ion-toggle formControlName="requiereSeguimiento">Requiere seguimiento</ion-toggle></ion-item>
+    @if (form.controls.requiereSeguimiento.value) {
+    <h2>Fecha de seguimiento</h2>
+    <ion-datetime presentation="date" locale="es-GT" formControlName="fechaSeguimiento"></ion-datetime>
+    @if ((form.controls.fechaSeguimiento.invalid || form.hasError('invalidFollowUp')) &&
+    (form.controls.fechaSeguimiento.touched || form.controls.fechaSeguimiento.dirty)) {
+    <ion-text color="danger"><p>Selecciona una fecha posterior a la inspección.</p></ion-text>
+    } }
+
+    <h2>Fotografías</h2>
+    <p>Adjunta entre 1 y 3 fotos; para severidad crítica se requieren al menos 2.</p>
+    <ion-button type="button" (click)="takePhoto()" [disabled]="busy() || form.controls.fotos.value.length >= 3">
+      Tomar fotografía
+    </ion-button>
+    @if (form.controls.fotos.invalid && (form.controls.fotos.touched || form.controls.fotos.dirty)) {
+    <ion-text color="danger"><p>Agrega la cantidad requerida de fotografías.</p></ion-text>
+    } @for (photo of form.controls.fotos.value; track $index) {
+    <div>
+      <img [src]="'data:' + photo.mimeType + ';base64,' + photo.base64" alt="Vista previa de fotografía" width="160" />
+      <ion-button type="button" fill="clear" color="danger" (click)="removePhoto($index)">Eliminar foto</ion-button>
+    </div>
+    }
+    <ion-button expand="block" type="submit" [disabled]="form.invalid || busy() || !!savedCode() || !typesLoaded()"
+      >Guardar</ion-button
+    >
+  </form>
+  <ion-toast
+    [isOpen]="!!message()"
+    [message]="message()"
+    color="danger"
+    [duration]="5000"
+    (didDismiss)="message.set('')"
+  ></ion-toast>
+</ion-content>

@@ -9,3 +9,5 @@ CREATE TABLE `inspecta_profiles` (
     FOREIGN KEY (`userId`) REFERENCES `users` (`id_user`)
     ON DELETE CASCADE ON UPDATE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+

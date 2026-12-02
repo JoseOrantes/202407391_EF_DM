@@ -1,13 +1,9 @@
 import type { Request, Response } from 'express';
 
+import { authenticatedUserId } from '../../infrastructure/middleware/authenticatedUserId';
 import InspectaProfile from '../../models/inspectaprofilemodel';
 import Profile from '../../models/profilemodel';
 import User from '../../models/usermodel';
-
-function authenticatedUserId(req: Request): number | null {
-  const id = (req as Request & { userId?: unknown }).userId;
-  return typeof id === 'number' && Number.isSafeInteger(id) && id > 0 ? id : null;
-}
 
 function validField(value: unknown, limit: number): string | null {
   if (typeof value !== 'string') return null;

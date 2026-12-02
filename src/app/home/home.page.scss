@@ -25,3 +25,9 @@
 #container a {
   text-decoration: none;
 }
+
+.inspection-photo {
+  width: 100%;
+  max-height: 180px;
+  object-fit: cover;
+}

@@ -1,0 +1,65 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-buttons slot="start"><ion-back-button defaultHref="/home"></ion-back-button></ion-buttons>
+    <ion-title>Detalle</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="ion-padding">
+  @if (loading()) {
+  <p><ion-spinner></ion-spinner> Cargando inspección...</p>
+  } @else if (inspection(); as item) {
+  <h1>{{ item.nombreSitio }}</h1>
+  <p><strong>Código:</strong> {{ item.codigo }}</p>
+  <p><strong>Tipo:</strong> {{ item.tipo.nombre }}</p>
+  <p><strong>Fecha:</strong> {{ item.fechaInspeccion }}</p>
+  <ion-chip [color]="item.estado === 'conforme' ? 'success' : 'danger'">
+    {{ item.estado === 'conforme' ? 'Conforme' : 'No conforme' }}
+  </ion-chip>
+  @if (item.severidad) {
+  <ion-chip color="warning">Severidad: {{ item.severidad }}</ion-chip>
+  }
+  <p><strong>Observaciones:</strong> {{ item.observaciones || 'Sin observaciones' }}</p>
+  <p><strong>Seguimiento:</strong> {{ item.requiereSeguimiento ? item.fechaSeguimiento : 'No requerido' }}</p>
+  <h2>Fotografías</h2>
+  <ion-grid>
+    <ion-row>
+      @for (photo of photos(); track photo) {
+      <ion-col size="6">
+        <button type="button" (click)="selectedPhoto.set(photo)" aria-label="Ampliar fotografía">
+          <img [src]="photo" alt="Evidencia de inspección" />
+        </button>
+      </ion-col>
+      }
+    </ion-row>
+  </ion-grid>
+  <ion-button expand="block" color="danger" [disabled]="busy()" (click)="confirmDelete()"
+    >Eliminar inspección</ion-button
+  >
+  } @else {
+  <p>No se pudo cargar la inspección.</p>
+  <ion-button (click)="load()">Reintentar</ion-button>
+  }
+  <ion-modal [isOpen]="!!selectedPhoto()" (didDismiss)="selectedPhoto.set(null)">
+    <ng-template>
+      <ion-header
+        ><ion-toolbar
+          ><ion-title>Fotografía</ion-title>
+          <ion-buttons slot="end"><ion-button (click)="selectedPhoto.set(null)">Cerrar</ion-button></ion-buttons>
+        </ion-toolbar></ion-header
+      >
+      <ion-content class="ion-padding">
+        @if (selectedPhoto(); as photo) {
+        <img [src]="photo" alt="Fotografía ampliada" />
+        }
+      </ion-content>
+    </ng-template>
+  </ion-modal>
+  <ion-toast
+    [isOpen]="!!message()"
+    [message]="message()"
+    color="danger"
+    [duration]="5000"
+    (didDismiss)="message.set('')"
+  ></ion-toast>
+</ion-content>

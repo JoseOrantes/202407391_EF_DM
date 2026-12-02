@@ -1,14 +1,51 @@
 <ion-header>
   <ion-toolbar>
-    <ion-title>InspectaApp</ion-title>
+    <ion-title>{{ inspector() || 'InspectaApp' }} · 7391</ion-title>
   </ion-toolbar>
 </ion-header>
 
 <ion-content class="ion-padding">
+  <ion-refresher slot="fixed" (ionRefresh)="refresh($event)">
+    <ion-refresher-content></ion-refresher-content>
+  </ion-refresher>
   <h1>Inspecciones</h1>
-  <p>El listado de inspecciones estará disponible próximamente.</p>
   <ion-button routerLink="/perfil">Mi perfil</ion-button>
   <ion-button (click)="logout()" fill="outline">Cerrar sesión</ion-button>
+  <ion-searchbar placeholder="Buscar sitio o código" (ionInput)="search.set($event.detail.value || '')"></ion-searchbar>
+  <ion-segment [value]="state()" (ionChange)="setState($event.detail.value)">
+    <ion-segment-button value="todas"><ion-label>Todas</ion-label></ion-segment-button>
+    <ion-segment-button value="conforme"><ion-label>Conformes</ion-label></ion-segment-button>
+    <ion-segment-button value="no_conforme"><ion-label>No conformes</ion-label></ion-segment-button>
+  </ion-segment>
+  @if (loading()) {
+  <p><ion-spinner></ion-spinner> Cargando inspecciones...</p>
+  } @else if (loaded() && filteredItems().length === 0) {
+  <p>No hay inspecciones que mostrar.</p>
+  } @for (item of filteredItems(); track item.inspection.id) {
+  <ion-card [routerLink]="['/inspecciones', item.inspection.id]" button>
+    @if (item.photo) {
+    <img [src]="item.photo" alt="Fotografía de la inspección" class="inspection-photo" />
+    }
+    <ion-card-header>
+      <ion-card-title>{{ item.inspection.nombreSitio }}</ion-card-title>
+      <p>{{ item.inspection.codigo }}</p>
+    </ion-card-header>
+    <ion-card-content>
+      <p>{{ item.inspection.tipo.nombre }} · {{ item.inspection.fechaInspeccion }}</p>
+      <ion-chip [color]="item.inspection.estado === 'conforme' ? 'success' : 'danger'">
+        {{ item.inspection.estado === 'conforme' ? 'Conforme' : 'No conforme' }}
+      </ion-chip>
+      @if (item.inspection.severidad) {
+      <ion-chip color="warning">{{ item.inspection.severidad }}</ion-chip>
+      }
+    </ion-card-content>
+  </ion-card>
+  }
+  <ion-fab slot="fixed" vertical="bottom" horizontal="end">
+    <ion-fab-button routerLink="/inspecciones/nueva" aria-label="Nueva inspección">
+      <ion-icon name="add"></ion-icon>
+    </ion-fab-button>
+  </ion-fab>
   <ion-toast
     [isOpen]="!!errorMessage()"
     [message]="errorMessage()"
